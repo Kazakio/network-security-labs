@@ -6,7 +6,7 @@
   <a href="https://github.com/Kazakio/network-security-labs/actions/workflows/security-gate.yml"><img src="https://github.com/Kazakio/network-security-labs/actions/workflows/security-gate.yml/badge.svg" alt="Security Gate CI" /></a>
   <img src="https://img.shields.io/badge/Cisco-Packet%20Tracer%209.0-1BA0D7?style=flat-square&logo=cisco&logoColor=white" alt="Cisco Packet Tracer 9.0" />
   <img src="https://img.shields.io/badge/CCNA-200--301-0B1F3A?style=flat-square&logo=cisco&logoColor=white" alt="CCNA 200-301" />
-  <img src="https://img.shields.io/badge/labs-2-1BA0D7?style=flat-square" alt="2 labs" />
+  <img src="https://img.shields.io/badge/labs-3-1BA0D7?style=flat-square" alt="3 labs" />
   <img src="https://img.shields.io/badge/security%20tools-5-0E7C86?style=flat-square" alt="5 tools" />
   <img src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square" alt="MIT license" />
 </p>
@@ -36,15 +36,31 @@ Cisco routing, switching, and network security labs built in Packet Tracer — p
       <sub><code>VLANs</code> <code>802.1Q</code> <code>subinterfaces</code> <code>DHCP pools</code></sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="labs/03-switch-layer2-hardening"><img src="assets/lab03-card.svg" alt="Lab 03 Switch Layer 2 Hardening" width="100%" /></a>
+      <br/>
+      <b><a href="labs/03-switch-layer2-hardening">03 - Layer 2 switch security &amp; hardening</a></b>
+      <br/>
+      <sub>Full Catalyst access switch defense against MAC flooding, rogue DHCP, ARP spoofing, and VLAN hopping (<b>0/100 F &rarr; 100/100 A</b>).</sub>
+      <br/>
+      <sub><code>Port Security</code> <code>DHCP Snooping</code> <code>DAI</code> <code>BPDU Guard</code> <code>Native VLAN 99</code> <code>SSHv2</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/security-checks.md"><img src="assets/security-tools-card.svg" alt="Pre-Action Security Check Toolkit" width="100%" /></a>
+      <br/>
+      <b><a href="docs/security-checks.md">Pre-Action Security Check Toolkit</a></b>
+      <br/>
+      <sub>Zero-dep Python auditors for Cisco IOS configs, ACLs, PCAPs, and authorized SSH/TLS pre-flight verification.</sub>
+      <br/>
+      <sub><code>cisco_audit.py</code> <code>acl_lint.py</code> <code>pcap_triage.py</code> <code>net_preflight.py</code> <code>SARIF</code></sub>
+    </td>
+  </tr>
 </table>
 
 ## Pre-Action Security Check Toolkit
 
 Before applying a router/switch config, loading an ACL, digging into a PCAP, or probing a lab host, run the corresponding Python check in [`tools/`](tools/) (see full guide in [`docs/security-checks.md`](docs/security-checks.md)):
-
-<p align="center">
-  <a href="docs/security-checks.md"><img src="assets/security-tools-card.svg" alt="Pre-Action Security Check Toolkit" width="88%" /></a>
-</p>
 
 | Script | Runs Before You... | What It Checks | Outputs |
 | :--- | :--- | :--- | :--- |
@@ -113,7 +129,7 @@ Passwords in the lab configs are educational placeholders — see [`SECURITY.md`
 ## Roadmap
 
 - [x] Offline Cisco IOS hardening auditor, ACL linter, PCAP triage & pre-flight scripts + CI gate
-- [ ] Switch security lab: port security, DHCP snooping, DAI, BPDU guard
+- [x] Switch security lab: port security, DHCP snooping, DAI, BPDU guard (`labs/03-switch-layer2-hardening`)
 - [ ] Standard and extended ACLs lab
 - [ ] NAT/PAT to an ISP
 - [ ] Multi-area OSPF

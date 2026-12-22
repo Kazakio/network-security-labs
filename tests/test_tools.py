@@ -55,6 +55,21 @@ class TestCiscoAudit(unittest.TestCase):
         self.assertIn("IOS-L2-003", failed_ids)  # BPDU guard
         self.assertIn("IOS-L2-004", failed_ids)  # DHCP snooping
 
+    def test_lab03_switch_hardening_reaches_grade_a(self) -> None:
+        base_path = ROOT / "labs" / "03-switch-layer2-hardening" / "configs" / "SW-ACCESS.txt"
+        hard_path = ROOT / "labs" / "03-switch-layer2-hardening" / "security" / "hardening-SW-ACCESS.txt"
+
+        before = cisco_audit.audit_config(cisco_audit.parse_cisco_configs([base_path]), str(base_path))
+        self.assertEqual(before.role, "switch")
+        self.assertEqual(before.grade, "F")
+
+        after = cisco_audit.audit_config(
+            cisco_audit.parse_cisco_configs([base_path, hard_path]), f"{base_path} + {hard_path}"
+        )
+        self.assertEqual(after.score, 100)
+        self.assertEqual(after.grade, "A")
+        self.assertEqual(after.failed, 0)
+
     def test_sarif_export_is_valid(self) -> None:
         base_path = ROOT / "labs" / "01-two-site-ospf" / "configs" / "R1.txt"
         cfg = cisco_audit.parse_cisco_configs([base_path])

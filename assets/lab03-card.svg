@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420" role="img" aria-label="Lab 03 - Switch Layer 2 Security and Hardening">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07152B"/>
+      <stop offset="0.55" stop-color="#0B1F3A"/>
+      <stop offset="1" stop-color="#0E3B5C"/>
+    </linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#1BA0D7" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="420" rx="14" fill="url(#bg)"/>
+  <rect width="800" height="420" rx="14" fill="url(#dots)"/>
+
+  <text x="36" y="52" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#FFFFFF">03 — Layer 2 Switch Hardening</text>
+  <text x="36" y="78" font-family="Consolas, Menlo, Monaco, monospace" font-size="13" fill="#9FD8F2">Catalyst Access Switch · CIS / CCNA Controls · Verified 0/100 F -&gt; 100/100 A</text>
+
+  <!-- Topology mini diagram -->
+  <line x1="400" y1="146" x2="400" y2="196" stroke="#4ADE80" stroke-width="2.2"/>
+  <line x1="340" y1="242" x2="175" y2="296" stroke="#1BA0D7" stroke-width="2"/>
+  <line x1="400" y1="242" x2="400" y2="296" stroke="#1BA0D7" stroke-width="2"/>
+  <line x1="460" y1="242" x2="625" y2="296" stroke="#F87171" stroke-width="2" stroke-dasharray="5 4"/>
+
+  <rect x="290" y="102" width="220" height="44" rx="8" fill="#061020" stroke="#4ADE80" stroke-width="1.8"/>
+  <text x="400" y="129" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#4ADE80">Core Uplink (Snooping/DAI Trust)</text>
+
+  <rect x="276" y="196" width="248" height="46" rx="8" fill="#0B1F3A" stroke="#1BA0D7" stroke-width="2"/>
+  <text x="400" y="224" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">SW-ACCESS · SSHv2 + VTY ACL</text>
+
+  <rect x="44" y="296" width="220" height="82" rx="8" fill="#061020" stroke="#1BA0D7" stroke-width="1.4"/>
+  <text x="154" y="322" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">VLAN 10 · SALES</text>
+  <text x="154" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#5FB8DE">Port Security + BPDU Guard</text>
+  <text x="154" y="362" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#9FD8F2">DHCP Snooping + DAI</text>
+
+  <rect x="290" y="296" width="220" height="82" rx="8" fill="#061020" stroke="#1BA0D7" stroke-width="1.4"/>
+  <text x="400" y="322" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">VLAN 20 · IT / MGMT</text>
+  <text x="400" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#5FB8DE">Native VLAN 99 · DTP Off</text>
+  <text x="400" y="362" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#9FD8F2">MGMT-ONLY ACL + deny log</text>
+
+  <rect x="536" y="296" width="220" height="82" rx="8" fill="#061020" stroke="#F87171" stroke-width="1.4"/>
+  <text x="646" y="322" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">VLAN 999 · BLACKHOLE</text>
+  <text x="646" y="344" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#F87171">Fa0/3–24 shutdown</text>
+  <text x="646" y="362" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#FCA5A5">switchport nonegotiate</text>
+</svg>

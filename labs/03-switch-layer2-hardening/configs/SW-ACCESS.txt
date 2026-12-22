@@ -1,0 +1,56 @@
+! SW-ACCESS (Cisco Catalyst 2960 / 3750) - Base unhardened VLAN configuration
+! Apply security/hardening-SW-ACCESS.txt AFTER this base config to harden Layer 2 & management.
+enable
+configure terminal
+hostname SW-ACCESS
+no ip domain-lookup
+enable secret class
+banner motd #Authorized access only#
+!
+vlan 10
+ name SALES
+ exit
+vlan 20
+ name IT
+ exit
+vlan 99
+ name MGMT_NATIVE
+ exit
+!
+interface Vlan99
+ description Switch Management SVI
+ ip address 192.168.99.2 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 192.168.99.1
+!
+interface FastEthernet0/1
+ description PC-Sales-01
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+ exit
+interface FastEthernet0/2
+ description PC-IT-01
+ switchport mode access
+ switchport access vlan 20
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ description Uplink Trunk to Core Router / Firewall
+ switchport mode trunk
+ no shutdown
+ exit
+!
+line console 0
+ password cisco
+ login
+ logging synchronous
+ exit
+line vty 0 4
+ password cisco
+ login
+ transport input telnet
+ exit
+end
+write memory

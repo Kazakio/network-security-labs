@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" role="img" aria-label="Lab 03 Switch Layer 2 Hardening Topology">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07152B"/>
+      <stop offset="0.55" stop-color="#0B1F3A"/>
+      <stop offset="1" stop-color="#0E3B5C"/>
+    </linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#1BA0D7" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+
+  <rect width="900" height="460" rx="14" fill="url(#bg)"/>
+  <rect width="900" height="460" rx="14" fill="url(#dots)"/>
+
+  <!-- Title -->
+  <text x="36" y="48" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">Lab 03 — Layer 2 Switch Hardening Topology</text>
+  <text x="36" y="72" font-family="Consolas, Menlo, Monaco, monospace" font-size="13" fill="#9FD8F2">Port Security · DHCP Snooping · DAI · BPDU Guard · Native VLAN 99 · SSHv2 + VTY ACL</text>
+
+  <!-- Links -->
+  <g stroke-width="2.4" fill="none">
+    <!-- Trusted trunk -->
+    <line x1="450" y1="142" x2="450" y2="218" stroke="#4ADE80"/>
+    <!-- Untrusted access ports -->
+    <line x1="392" y1="266" x2="190" y2="342" stroke="#1BA0D7"/>
+    <line x1="450" y1="266" x2="450" y2="342" stroke="#1BA0D7"/>
+    <!-- Blackhole unused ports -->
+    <line x1="508" y1="266" x2="710" y2="342" stroke="#F87171" stroke-dasharray="6 5"/>
+  </g>
+
+  <!-- Core Router / DHCP / Gateway -->
+  <rect x="330" y="92" width="240" height="52" rx="10" fill="#061020" stroke="#4ADE80" stroke-width="2"/>
+  <text x="450" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Core Router / DHCP</text>
+  <text x="450" y="133" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#4ADE80">TRUSTED UPLINK (802.1Q Trunk)</text>
+
+  <!-- Trunk label -->
+  <rect x="466" y="156" width="256" height="48" rx="6" fill="#061020" fill-opacity="0.88" stroke="#4ADE80" stroke-opacity="0.5"/>
+  <text x="478" y="175" font-family="Consolas, monospace" font-size="11.5" fill="#4ADE80">Gi0/1: dhcp snooping trust + dai trust</text>
+  <text x="478" y="193" font-family="Consolas, monospace" font-size="11.5" fill="#9FD8F2">nonegotiate · native 99 · allowed 10,20,99</text>
+
+  <!-- SW-ACCESS -->
+  <rect x="310" y="218" width="280" height="54" rx="10" fill="#0B1F3A" stroke="#1BA0D7" stroke-width="2.2"/>
+  <text x="450" y="241" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">SW-ACCESS (Catalyst)</text>
+  <text x="450" y="260" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#9FD8F2">SVI VLAN 99: 192.168.99.2 · SSHv2 Only</text>
+
+  <!-- VLAN 10 PC -->
+  <rect x="64" y="342" width="236" height="84" rx="10" fill="#061020" stroke="#1BA0D7" stroke-width="1.6"/>
+  <text x="182" y="366" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Fa0/1 · PC-Sales (VLAN 10)</text>
+  <text x="182" y="386" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#5FB8DE">Port-Security (max 2, sticky)</text>
+  <text x="182" y="405" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#9FD8F2">BPDU Guard · Snooping/DAI Untrusted</text>
+
+  <!-- VLAN 20 PC -->
+  <rect x="332" y="342" width="236" height="84" rx="10" fill="#061020" stroke="#1BA0D7" stroke-width="1.6"/>
+  <text x="450" y="366" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Fa0/2 · PC-IT (VLAN 20)</text>
+  <text x="450" y="386" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#5FB8DE">Port-Security (max 2, sticky)</text>
+  <text x="450" y="405" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#9FD8F2">Permitted in MGMT-ONLY VTY ACL</text>
+
+  <!-- Blackhole VLAN 999 -->
+  <rect x="600" y="342" width="236" height="84" rx="10" fill="#061020" stroke="#F87171" stroke-width="1.6"/>
+  <text x="718" y="366" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Fa0/3–24 · Unused Ports</text>
+  <text x="718" y="386" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#F87171">VLAN 999 (BLACKHOLE_UNUSED)</text>
+  <text x="718" y="405" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#FCA5A5">shutdown · switchport nonegotiate</text>
+</svg>
