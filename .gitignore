@@ -9,3 +9,19 @@ desktop.ini
 # Packet Tracer autosave / temp files
 *.pkt~
 *.autosave
+
+# Python cache & local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets, private keys & raw captures (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pcap
+*.pcapng
+*.sarif

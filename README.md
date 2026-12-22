@@ -3,13 +3,15 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Kazakio/network-security-labs/actions/workflows/security-gate.yml"><img src="https://github.com/Kazakio/network-security-labs/actions/workflows/security-gate.yml/badge.svg" alt="Security Gate CI" /></a>
   <img src="https://img.shields.io/badge/Cisco-Packet%20Tracer%209.0-1BA0D7?style=flat-square&logo=cisco&logoColor=white" alt="Cisco Packet Tracer 9.0" />
   <img src="https://img.shields.io/badge/CCNA-200--301-0B1F3A?style=flat-square&logo=cisco&logoColor=white" alt="CCNA 200-301" />
   <img src="https://img.shields.io/badge/labs-2-1BA0D7?style=flat-square" alt="2 labs" />
+  <img src="https://img.shields.io/badge/security%20tools-5-0E7C86?style=flat-square" alt="5 tools" />
   <img src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square" alt="MIT license" />
 </p>
 
-Cisco routing, switching and network security labs built in Packet Tracer. Each lab includes the topology, addressing plan, device configs, captured verification output and troubleshooting notes.
+Cisco routing, switching, and network security labs built in Packet Tracer — paired with **zero-dependency Python pre-action security auditors** enforced automatically via GitHub Actions CI. Each lab includes the topology, addressing plan, device configs, hardening verification, and captured output.
 
 ## Labs
 
@@ -20,9 +22,9 @@ Cisco routing, switching and network security labs built in Packet Tracer. Each 
       <br/>
       <b><a href="labs/01-two-site-ospf">01 - Two-site OSPF + hardening</a></b>
       <br/>
-      <sub>Two sites over a point-to-point link, routed with OSPF, then hardened.</sub>
+      <sub>Two sites over a point-to-point link, routed with OSPF, then hardened and audited (<b>0/100 F &rarr; 100/100 A</b>).</sub>
       <br/>
-      <sub><code>VLSM</code> <code>OSPF area 0</code> <code>DR/BDR</code> <code>SSHv2</code> <code>VTY ACL</code> <code>login block-for</code> <code>OSPF MD5</code></sub>
+      <sub><code>VLSM</code> <code>OSPF area 0</code> <code>SSHv2</code> <code>VTY ACL</code> <code>login block-for</code> <code>OSPF MD5</code></sub>
     </td>
     <td width="50%" valign="top">
       <a href="labs/02-vlan-router-on-a-stick"><img src="assets/lab02-card.png" alt="Lab 02 topology" width="100%" /></a>
@@ -36,44 +38,83 @@ Cisco routing, switching and network security labs built in Packet Tracer. Each 
   </tr>
 </table>
 
+## Pre-Action Security Check Toolkit
+
+Before applying a router/switch config, loading an ACL, digging into a PCAP, or probing a lab host, run the corresponding Python check in [`tools/`](tools/) (see full guide in [`docs/security-checks.md`](docs/security-checks.md)):
+
+<p align="center">
+  <a href="docs/security-checks.md"><img src="assets/security-tools-card.svg" alt="Pre-Action Security Check Toolkit" width="88%" /></a>
+</p>
+
+| Script | Runs Before You... | What It Checks | Outputs |
+| :--- | :--- | :--- | :--- |
+| **[`tools/cisco_audit.py`](tools/cisco_audit.py)** | Apply a Cisco IOS router/switch config | 20+ CIS & CCNA controls (SSHv2, Telnet ban, `enable secret`, VTY ACL, `login block-for`, OSPF MD5, Port Security, BPDU Guard, DHCP Snooping, DAI) | CLI table, Markdown, JSON, SARIF 2.1.0, `--fix` CLI |
+| **[`tools/acl_lint.py`](tools/acl_lint.py)** | Apply a Standard/Extended Cisco ACL | `permit any` / broad VTY rules, shadowed/duplicate ACEs, subnet-mask-as-wildcard typos, missing `deny any log`, undefined/unused ACLs | CLI, Markdown, JSON |
+| **[`tools/pcap_triage.py`](tools/pcap_triage.py)** | Open a `.pcap`/`.pcapng` in Wireshark | `tshark` pre-triage for cleartext protocols (Telnet/FTP/HTTP/SNMP), weak TLS (< 1.2), ARP spoofing indicators, high-entropy DNS tunneling | CLI, Markdown, JSON |
+| **[`tools/net_preflight.py`](tools/net_preflight.py)** | Run an active lab test or scan | Fail-closed RFC1918/loopback scope guard, local tool readiness (`nmap`/`tshark`/`ssh`), SSHv2 banner probe, TLS >= 1.2 & cert expiry, port policy | CLI, Markdown, JSON |
+| **[`tools/vlsm.py`](tools/vlsm.py)** | Plan subnet addressing | Largest-first VLSM allocation with subnet, mask, wildcard, gateway, host range, and broadcast | CLI, Markdown, CSV |
+
+### Verified Before / After Audit Example (Lab 01 — R1)
+
+```bash
+# Base config vs. hardened overlay (full report in labs/01-two-site-ospf/security/audit-before-after.md)
+python tools/cisco_audit.py labs/01-two-site-ospf/configs/R1.txt \
+  --overlay labs/01-two-site-ospf/security/hardening-R1.txt \
+  --fail-on high
+```
+
+| Stage | Config | Score | Grade | Controls Passed |
+| :--- | :--- | :---: | :---: | :---: |
+| **Before (Base)** | `labs/01-two-site-ospf/configs/R1.txt` | **0/100** | **F** | 4 / 15 |
+| **After (Hardened)** | `R1.txt + security/hardening-R1.txt` | **100/100** | **A** | **15 / 15** |
+
+See the full generated report in [`labs/01-two-site-ospf/security/audit-before-after.md`](labs/01-two-site-ospf/security/audit-before-after.md).
+
 ## Repository layout
 
-```
+```text
+.github/workflows/
+  security-gate.yml    CI: unit tests, hardened config audits, ACL lint, Bandit, Gitleaks
+docs/
+  security-checks.md   Pre-action security toolkit documentation
 labs/
   <lab>/
     README.md          overview, addressing, design notes
     configs/           device configurations (paste into the CLI)
-    security/          hardening configs (where applicable)
+    security/          hardening configs & automated audit reports
     outputs/           show / ping output captured from the running lab
     images/            topology screenshot
     *.pkt              Packet Tracer file (where included)
 tools/
-  vlsm.py              VLSM subnet calculator used for the addressing plans
+  cisco_audit.py       offline Cisco IOS / L2 switch hardening auditor
+  acl_lint.py          Cisco Standard/Extended ACL linter
+  pcap_triage.py       tshark-backed defensive PCAP pre-triage
+  net_preflight.py     authorized scope-guarded SSH/TLS/port pre-flight check
+  vlsm.py              VLSM subnet calculator
+tests/
+  test_tools.py        zero-dependency unittest suite
 ```
 
-## Tools
+## Verification & CI
 
-`tools/vlsm.py` allocates subnets largest-first from a base network and prints mask, wildcard, gateway and host range for each:
+```bash
+python -m unittest discover -s tests -v
+```
 
-```
-$ python tools/vlsm.py 192.168.10.0/24 Sales=50 IT=25 R1-R2=2
-| Name  | Needed | Subnet           | Mask            | Wildcard  | Usable | Gateway       | Host range                    | Broadcast     |
-| Sales | 50     | 192.168.10.0/26  | 255.255.255.192 | 0.0.0.63  | 62     | 192.168.10.1  | 192.168.10.2 - 192.168.10.62  | 192.168.10.63 |
-| IT    | 25     | 192.168.10.64/27 | 255.255.255.224 | 0.0.0.31  | 30     | 192.168.10.65 | 192.168.10.66 - 192.168.10.94 | 192.168.10.95 |
-| R1-R2 | 2      | 192.168.10.96/30 | 255.255.255.252 | 0.0.0.3   | 2      | 192.168.10.97 | 192.168.10.98 - 192.168.10.98 | 192.168.10.99 |
-```
+Every push and pull request runs [`.github/workflows/security-gate.yml`](.github/workflows/security-gate.yml): unit tests, live Cisco hardening & ACL checks on Lab 01 (`R1` and `R2`), Python Bandit SAST, and Gitleaks secret scanning.
 
 ## Environment
 
-- Cisco Packet Tracer 9.0
-- Routers: ISR4331, switches: Catalyst 2960-24TT
+- Cisco Packet Tracer 9.0 (Routers: ISR4331, Switches: Catalyst 2960-24TT)
+- Python 3.10+ (standard library only; `tshark` optional for `pcap_triage.py`)
 
-Passwords in the configs are lab placeholders.
+Passwords in the lab configs are educational placeholders — see [`SECURITY.md`](SECURITY.md).
 
 ## Roadmap
 
-- [ ] Switch security: port security, DHCP snooping, DAI, BPDU guard
-- [ ] Standard and extended ACLs
+- [x] Offline Cisco IOS hardening auditor, ACL linter, PCAP triage & pre-flight scripts + CI gate
+- [ ] Switch security lab: port security, DHCP snooping, DAI, BPDU guard
+- [ ] Standard and extended ACLs lab
 - [ ] NAT/PAT to an ISP
 - [ ] Multi-area OSPF
 - [ ] Site-to-site VPN (GRE over IPsec)

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420" role="img" aria-label="Pre-Action Network Security Check Toolkit">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07152B"/>
+      <stop offset="0.55" stop-color="#0B1F3A"/>
+      <stop offset="1" stop-color="#0E3B5C"/>
+    </linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#1BA0D7" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="420" rx="14" fill="url(#bg)"/>
+  <rect width="800" height="420" rx="14" fill="url(#dots)"/>
+
+  <!-- Header -->
+  <text x="36" y="54" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">Pre-Action Security Check Toolkit</text>
+  <text x="36" y="80" font-family="Consolas, Menlo, Monaco, monospace" font-size="13" fill="#9FD8F2">Zero-dependency Python auditors · CIS / CCNA baselines · CI-enforced</text>
+
+  <!-- Terminal preview box -->
+  <rect x="36" y="104" width="728" height="206" rx="10" fill="#061020" stroke="#1BA0D7" stroke-opacity="0.45" stroke-width="1.5"/>
+  <circle cx="58" cy="124" r="5" fill="#E05D44"/>
+  <circle cx="76" cy="124" r="5" fill="#DFB317"/>
+  <circle cx="94" cy="124" r="5" fill="#3FB950"/>
+  <text x="116" y="128" font-family="Consolas, Menlo, Monaco, monospace" font-size="12" fill="#5FB8DE">cisco_audit.py  ·  acl_lint.py  ·  pcap_triage.py  ·  net_preflight.py</text>
+  <line x1="36" y1="142" x2="764" y2="142" stroke="#1BA0D7" stroke-opacity="0.25"/>
+
+  <g font-family="Consolas, Menlo, Monaco, monospace" font-size="13.5">
+    <text x="54" y="170" fill="#9FD8F2">$ python tools/cisco_audit.py labs/01/configs/R1.txt</text>
+    <text x="54" y="194" fill="#F87171">  BEFORE  R1 (ROUTER)   Score:   0/100  |  Grade: F  |  FAIL: 11</text>
+    <text x="54" y="226" fill="#9FD8F2">$ python tools/cisco_audit.py R1.txt --overlay hardening-R1.txt --fail-on high</text>
+    <text x="54" y="250" fill="#4ADE80">  AFTER   R1 (ROUTER)   Score: 100/100  |  Grade: A  |  PASS: 15  FAIL: 0</text>
+    <text x="54" y="282" fill="#5FB8DE">  [PASS] SSHv2 · VTY ACL · login block-for · OSPF MD5 · timestamps · secret</text>
+  </g>
+
+  <!-- 4 Tool Pills -->
+  <g font-family="Consolas, Menlo, Monaco, monospace" font-size="13" font-weight="700">
+    <rect x="36" y="330" width="170" height="54" rx="8" fill="#0B1F3A" stroke="#1BA0D7" stroke-width="1.3"/>
+    <text x="52" y="354" fill="#FFFFFF">cisco_audit.py</text>
+    <text x="52" y="372" font-size="11" font-weight="400" fill="#9FD8F2">IOS / L2 CIS audit</text>
+
+    <rect x="222" y="330" width="170" height="54" rx="8" fill="#0B1F3A" stroke="#1BA0D7" stroke-width="1.3"/>
+    <text x="238" y="354" fill="#FFFFFF">acl_lint.py</text>
+    <text x="238" y="372" font-size="11" font-weight="400" fill="#9FD8F2">Shadow / mask lint</text>
+
+    <rect x="408" y="330" width="170" height="54" rx="8" fill="#0B1F3A" stroke="#1BA0D7" stroke-width="1.3"/>
+    <text x="424" y="354" fill="#FFFFFF">pcap_triage.py</text>
+    <text x="424" y="372" font-size="11" font-weight="400" fill="#9FD8F2">tshark PCAP triage</text>
+
+    <rect x="594" y="330" width="170" height="54" rx="8" fill="#0B1F3A" stroke="#1BA0D7" stroke-width="1.3"/>
+    <text x="610" y="354" fill="#FFFFFF">net_preflight.py</text>
+    <text x="610" y="372" font-size="11" font-weight="400" fill="#9FD8F2">Scope / SSH / TLS</text>
+  </g>
+</svg>
