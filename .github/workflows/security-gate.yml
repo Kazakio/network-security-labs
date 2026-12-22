@@ -34,7 +34,14 @@ jobs:
             --overlay labs/01-two-site-ospf/security/hardening-R2.txt \
             --fail-on high
 
-      - name: Lint Lab 01 hardened ACLs (R1 & R2)
+      - name: Audit Lab 03 hardened Layer 2 switch config (SW-ACCESS)
+        run: |
+          python tools/cisco_audit.py labs/03-switch-layer2-hardening/configs/SW-ACCESS.txt \
+            --overlay labs/03-switch-layer2-hardening/security/hardening-SW-ACCESS.txt \
+            --role switch \
+            --fail-on high
+
+      - name: Lint Lab 01 & Lab 03 hardened ACLs
         run: |
           python tools/acl_lint.py labs/01-two-site-ospf/configs/R1.txt \
             --overlay labs/01-two-site-ospf/security/hardening-R1.txt \
@@ -42,6 +49,9 @@ jobs:
           python tools/acl_lint.py labs/01-two-site-ospf/configs/R2.txt \
             --overlay labs/01-two-site-ospf/security/hardening-R2.txt \
             --fail-on high
+          python tools/acl_lint.py labs/03-switch-layer2-hardening/configs/SW-ACCESS.txt \
+            --overlay labs/03-switch-layer2-hardening/security/hardening-SW-ACCESS.txt \
+            --fail-on low
 
       - name: Static Python security check (Bandit)
         run: |
