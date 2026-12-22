@@ -1,0 +1,65 @@
+name: Security Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-tools-and-configs:
+    name: Unit Tests, Cisco Hardening & ACL Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests for all tools
+        run: python -m unittest discover -s tests -v
+
+      - name: Audit Lab 01 hardened router configs (R1 & R2)
+        run: |
+          python tools/cisco_audit.py labs/01-two-site-ospf/configs/R1.txt \
+            --overlay labs/01-two-site-ospf/security/hardening-R1.txt \
+            --fail-on high
+          python tools/cisco_audit.py labs/01-two-site-ospf/configs/R2.txt \
+            --overlay labs/01-two-site-ospf/security/hardening-R2.txt \
+            --fail-on high
+
+      - name: Lint Lab 01 hardened ACLs (R1 & R2)
+        run: |
+          python tools/acl_lint.py labs/01-two-site-ospf/configs/R1.txt \
+            --overlay labs/01-two-site-ospf/security/hardening-R1.txt \
+            --fail-on high
+          python tools/acl_lint.py labs/01-two-site-ospf/configs/R2.txt \
+            --overlay labs/01-two-site-ospf/security/hardening-R2.txt \
+            --fail-on high
+
+      - name: Static Python security check (Bandit)
+        run: |
+          python -m pip install --quiet bandit
+          bandit -r tools/ -ll -q
+
+  secret-hygiene-scan:
+    name: Secret & Hygiene Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks CLI scan
+        run: |
+          GITLEAKS_VER="8.21.2"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VER}/gitleaks_${GITLEAKS_VER}_linux_x64.tar.gz" -o gitleaks.tar.gz
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks detect --source . --no-banner --redact --verbose
