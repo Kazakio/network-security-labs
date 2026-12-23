@@ -114,7 +114,7 @@ def parse_default_gateway(output: str, is_windows: bool) -> Optional[str]:
 
 def detect_default_gateway() -> Optional[str]:
     is_win = platform.system().lower().startswith("win")
-    cmd = ["route", "print", "0.0.0.0"] if is_win else ["ip", "route", "show", "default"]
+    cmd = ["route", "print", "-4"] if is_win else ["ip", "route", "show", "default"]
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=5)
         if proc.returncode != 0:
