@@ -81,6 +81,20 @@ python tools/net_preflight.py --target 192.168.10.1 --expect-open 22 --expect-cl
 
 ---
 
+## 5. First-60-Seconds Network Troubleshooting — `tools/net_diag.py`
+
+Walks through OSI layers cleanly on Windows, Linux, or macOS to isolate where a connectivity issue lives (LAN/gateway vs. routing/NAT vs. DNS vs. TCP firewall/service port) and prints ticket-ready Markdown or JSON output:
+
+```bash
+# Default check (gateway -> 1.1.1.1 -> DNS github.com -> TCP/443)
+python tools/net_diag.py
+
+# Diagnose a specific host/service and export a ticket report
+python tools/net_diag.py --host github.com --ports 443,22 --md ticket-diag.md
+```
+
+---
+
 ## Running the Automated Test Suite
 
 ```bash

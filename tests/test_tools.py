@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import acl_lint
 import cisco_audit
+import net_diag
 import net_preflight
 import pcap_triage
 import vlsm
@@ -150,6 +151,45 @@ class TestNetPreflight(unittest.TestCase):
             self.assertEqual(rc, 0)
             data = json.loads(out_json.read_text(encoding="utf-8"))
             self.assertIn("python", data["tools"])
+
+
+class TestNetDiag(unittest.TestCase):
+    def test_parses_windows_and_linux_ping_and_gateway(self) -> None:
+        win_route = "          0.0.0.0          0.0.0.0     192.168.1.1    192.168.1.42     25\n"
+        self.assertEqual(net_diag.parse_default_gateway(win_route, is_windows=True), "192.168.1.1")
+
+        linux_route = "default via 10.10.10.1 dev eth0 proto dhcp\n"
+        self.assertEqual(net_diag.parse_default_gateway(linux_route, is_windows=False), "10.10.10.1")
+
+        win_ping = "Packets: Sent = 2, Received = 2, Lost = 0 (0% loss),\nMinimum = 2ms, Maximum = 4ms, Average = 3ms\n"
+        p_win = net_diag.parse_ping_output("192.168.1.1", win_ping, 0)
+        self.assertTrue(p_win.reachable)
+        self.assertEqual(p_win.loss_pct, 0.0)
+        self.assertEqual(p_win.avg_ms, 3.0)
+
+        lin_ping = "2 packets transmitted, 2 received, 0% packet loss\nrtt min/avg/max/mdev = 1.2/2.5/3.8/0.4 ms\n"
+        p_lin = net_diag.parse_ping_output("1.1.1.1", lin_ping, 0)
+        self.assertTrue(p_lin.reachable)
+        self.assertEqual(p_lin.avg_ms, 2.5)
+
+    def test_osi_diagnosis_isolates_dns_vs_gateway_vs_port(self) -> None:
+        ok_gw = net_diag.PingResult("192.168.1.1", True, 0.0, 2.0, "0% loss, avg 2.0 ms")
+        ok_ext = net_diag.PingResult("1.1.1.1", True, 0.0, 12.0, "0% loss, avg 12.0 ms")
+
+        bad_dns = net_diag.DnsResult("broken.local", False, [], 4.0, "Name or service not known")
+        d_dns = net_diag.diagnose("192.168.1.42", "192.168.1.1", ok_gw, ok_ext, bad_dns, [])
+        self.assertEqual(d_dns.verdict, "FAULT")
+        self.assertIn("DNS", d_dns.layer)
+
+        ok_dns = net_diag.DnsResult("github.com", True, ["140.82.121.4"], 5.0)
+        closed = [net_diag.PortCheck("140.82.121.4", 443, False, 2000.0, "filtered/timeout")]
+        d_port = net_diag.diagnose("192.168.1.42", "192.168.1.1", ok_gw, ok_ext, ok_dns, closed)
+        self.assertEqual(d_port.verdict, "FAULT")
+        self.assertIn("Layer 4", d_port.layer)
+
+        open_port = [net_diag.PortCheck("140.82.121.4", 443, True, 18.0, "open")]
+        d_ok = net_diag.diagnose("192.168.1.42", "192.168.1.1", ok_gw, ok_ext, ok_dns, open_port)
+        self.assertEqual(d_ok.verdict, "HEALTHY")
 
 
 if __name__ == "__main__":
