@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import acl_lint
 import cidr_check
 import cisco_audit
+import dns_probe
 import net_diag
 import net_preflight
 import pcap_triage
@@ -214,6 +215,38 @@ class TestCidrCheck(unittest.TestCase):
         self.assertIn("CIDR-GW-001", ids)
         self.assertIn("CIDR-CAPACITY-001", ids)
         self.assertIn("CIDR-SYNTAX-001", ids)
+
+
+class TestDnsProbe(unittest.TestCase):
+    def test_wire_format_query_and_compressed_a_response(self) -> None:
+        txid, query = dns_probe.build_dns_query("example.com", qtype=1, txid=0x1234)
+        self.assertEqual(txid, 0x1234)
+        self.assertTrue(query.startswith(b"\x12\x34\x01\x00\x00\x01"))
+
+        # Craft minimal RFC 1035 response with compressed pointer (0xC00C) -> 93.184.216.34
+        question = dns_probe.encode_dns_name("example.com") + b"\x00\x01\x00\x01"
+        header = b"\x12\x34\x81\x80\x00\x01\x00\x01\x00\x00\x00\x00"
+        answer = b"\xc0\x0c\x00\x01\x00\x01\x00\x00\x01\x2c\x00\x04" + bytes([93, 184, 216, 34])
+        rcode, records, ttl = dns_probe.parse_dns_response(header + question + answer, 0x1234, 1)
+        self.assertEqual(rcode, "NOERROR")
+        self.assertEqual(records, ["93.184.216.34"])
+        self.assertEqual(ttl, 300)
+
+    def test_pointer_cycle_raises_safely(self) -> None:
+        malformed = b"\x00" * 12 + b"\xc0\x0c"
+        with self.assertRaises(ValueError):
+            dns_probe.decode_dns_name(malformed, 12)
+
+    def test_detects_local_dns_hijack_and_nxdomain_split(self) -> None:
+        results = [
+            dns_probe.ResolverResult("system-os", "NOERROR", ["127.0.0.1"], None, 2.0),
+            dns_probe.ResolverResult("1.1.1.1", "NOERROR", ["93.184.216.34"], 300, 15.0),
+            dns_probe.ResolverResult("8.8.8.8", "NXDOMAIN", [], None, 18.0),
+        ]
+        rep = dns_probe.analyze_probe("example.com", "A", results)
+        ids = {f.rule_id for f in rep.findings}
+        self.assertIn("DNS-HIJACK-001", ids)
+        self.assertIn("DNS-NXDOMAIN-SPLIT", ids)
 
 
 if __name__ == "__main__":

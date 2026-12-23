@@ -113,6 +113,20 @@ python tools/cidr_check.py Sales=192.168.10.0/26@192.168.10.1 IT=192.168.10.64/2
 
 ---
 
+## 7. Multi-Resolver DNS Consistency & Hijack Check — `tools/dns_probe.py`
+
+Queries your system resolver alongside public or internal DNS servers using raw RFC 1035 UDP packets (no `dig` or `dnspython` required):
+- Flags local DNS hijacking / `hosts` overrides (`DNS-HIJACK-001`)
+- Detects `NXDOMAIN` splits across resolvers (`DNS-NXDOMAIN-SPLIT`)
+- Reports UDP/53 timeouts, disjoint records, TTLs, and resolver RTT latency
+
+```bash
+python tools/dns_probe.py github.com
+python tools/dns_probe.py example.com --type TXT --resolvers 1.1.1.1,8.8.8.8,9.9.9.9 --md dns-report.md
+```
+
+---
+
 ## Running the Automated Test Suite
 
 ```bash

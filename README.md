@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Cisco-Packet%20Tracer%209.0-1BA0D7?style=flat-square&logo=cisco&logoColor=white" alt="Cisco Packet Tracer 9.0" />
   <img src="https://img.shields.io/badge/CCNA-200--301-0B1F3A?style=flat-square&logo=cisco&logoColor=white" alt="CCNA 200-301" />
   <img src="https://img.shields.io/badge/labs-3-1BA0D7?style=flat-square" alt="3 labs" />
-  <img src="https://img.shields.io/badge/security%20tools-7-0E7C86?style=flat-square" alt="7 tools" />
+  <img src="https://img.shields.io/badge/security%20tools-8-0E7C86?style=flat-square" alt="8 tools" />
   <img src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square" alt="MIT license" />
 </p>
 
@@ -70,6 +70,7 @@ Before applying a router/switch config, loading an ACL, digging into a PCAP, or 
 | **[`tools/net_preflight.py`](tools/net_preflight.py)** | Run an active lab test or scan | Fail-closed RFC1918/loopback scope guard, local tool readiness (`nmap`/`tshark`/`ssh`), SSHv2 banner probe, TLS >= 1.2 & cert expiry, port policy | CLI, Markdown, JSON |
 | **[`tools/net_diag.py`](tools/net_diag.py)** | Troubleshoot a network outage or ticket | First-60-seconds OSI layer-by-layer diagnostics (local IP, gateway ping, routed ICMP loss/RTT, DNS timing, TCP port reachability + root-cause verdict) | CLI, Markdown, JSON |
 | **[`tools/cidr_check.py`](tools/cidr_check.py)** | Apply a VLAN or subnet addressing plan | Detects overlapping CIDRs, invalid host bits, bad gateways (network/broadcast/out-of-range), capacity shortfalls, and computes free CIDR blocks | CLI, Markdown, JSON |
+| **[`tools/dns_probe.py`](tools/dns_probe.py)** | Verify DNS or suspect hijacking/caching | Zero-dep RFC 1035 UDP multi-resolver probe comparing local OS DNS vs. `1.1.1.1`/`8.8.8.8`/`9.9.9.9` (flags local hijacks, NXDOMAIN splits, timeouts, latency) | CLI, Markdown, JSON |
 | **[`tools/vlsm.py`](tools/vlsm.py)** | Plan subnet addressing | Largest-first VLSM allocation with subnet, mask, wildcard, gateway, host range, and broadcast | CLI, Markdown, CSV |
 
 ### Verified Before / After Audit Example (Lab 01 — R1)
@@ -110,6 +111,7 @@ tools/
   net_preflight.py     authorized scope-guarded SSH/TLS/port pre-flight check
   net_diag.py          first-60-seconds OSI layer-by-layer network troubleshooter
   cidr_check.py        subnet/VLAN overlap, gateway & capacity validator
+  dns_probe.py         zero-dep RFC 1035 multi-resolver DNS consistency & hijack probe
   vlsm.py              VLSM subnet calculator
 tests/
   test_tools.py        zero-dependency unittest suite
