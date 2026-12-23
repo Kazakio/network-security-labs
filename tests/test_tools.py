@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import acl_lint
+import cidr_check
 import cisco_audit
 import net_diag
 import net_preflight
@@ -190,6 +191,29 @@ class TestNetDiag(unittest.TestCase):
         open_port = [net_diag.PortCheck("140.82.121.4", 443, True, 18.0, "open")]
         d_ok = net_diag.diagnose("192.168.1.42", "192.168.1.1", ok_gw, ok_ext, ok_dns, open_port)
         self.assertEqual(d_ok.verdict, "HEALTHY")
+
+
+class TestCidrCheck(unittest.TestCase):
+    def test_lab01_addressing_csv_passes_and_reports_free_space(self) -> None:
+        csv_path = ROOT / "labs" / "01-two-site-ospf" / "addressing-plan.csv"
+        entries = cidr_check.load_csv_entries(csv_path)
+        rep = cidr_check.validate_plan(entries, str(csv_path), base_cidr="192.168.10.0/24")
+        self.assertEqual(rep.entries_checked, 3)
+        self.assertEqual(rep.findings, [])
+        self.assertIn("192.168.10.128/25", rep.free_blocks)
+
+    def test_catches_overlap_bad_gateway_host_bits_and_capacity(self) -> None:
+        entries = [
+            cidr_check.SubnetEntry("Sales", "192.168.10.0/25", gateway="192.168.10.0", needed_hosts=200),
+            cidr_check.SubnetEntry("IT-Overlap", "192.168.10.64/26", gateway="192.168.99.1"),
+            cidr_check.SubnetEntry("BadHostBits", "192.168.20.5/24"),
+        ]
+        rep = cidr_check.validate_plan(entries, "broken", base_cidr="192.168.10.0/24")
+        ids = {f.rule_id for f in rep.findings}
+        self.assertIn("CIDR-OVERLAP-001", ids)
+        self.assertIn("CIDR-GW-001", ids)
+        self.assertIn("CIDR-CAPACITY-001", ids)
+        self.assertIn("CIDR-SYNTAX-001", ids)
 
 
 if __name__ == "__main__":

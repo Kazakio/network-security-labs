@@ -95,6 +95,24 @@ python tools/net_diag.py --host github.com --ports 443,22 --md ticket-diag.md
 
 ---
 
+## 6. Before Deploying a VLAN / Subnet Plan — `tools/cidr_check.py`
+
+Validates a CSV addressing plan (including `tools/vlsm.py --csv` output) or inline `NAME=CIDR@GATEWAY` specs before applying interfaces or DHCP pools:
+- Flags duplicate or overlapping subnets (`CIDR-OVERLAP-001`)
+- Catches host bits accidentally set on a network address (`CIDR-SYNTAX-001`)
+- Validates gateway IPs against subnet boundaries and network/broadcast addresses (`CIDR-GW-001`)
+- Verifies mask, broadcast, host capacity, supernet containment, and lists remaining free CIDR blocks
+
+```bash
+# Validate Lab 01 addressing plan and show unused space in 192.168.10.0/24
+python tools/cidr_check.py --csv labs/01-two-site-ospf/addressing-plan.csv --base 192.168.10.0/24
+
+# Validate inline VLAN entries quickly
+python tools/cidr_check.py Sales=192.168.10.0/26@192.168.10.1 IT=192.168.10.64/27@192.168.10.65
+```
+
+---
+
 ## Running the Automated Test Suite
 
 ```bash
